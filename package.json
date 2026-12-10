@@ -1,0 +1,24 @@
+{
+  "name": "jira-mcp",
+  "version": "0.1.0",
+  "description": "Read-only Jira MCP server with compact Markdown (jira_issue) and TOON output",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "jira-mcp": "./src/index.ts"
+  },
+  "scripts": {
+    "start": "bun src/index.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@toon-format/toon": "^4.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}
