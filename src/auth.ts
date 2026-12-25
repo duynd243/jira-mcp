@@ -52,12 +52,8 @@ export class JiraAuth implements JiraAuthLike {
     }
 
     const email =
-      this.env.JIRA_USERNAME ??
-      this.env.JIRA_EMAIL ??
-      this.env.ATLASSIAN_EMAIL;
-    const apiToken =
-      this.env.JIRA_API_TOKEN ??
-      this.env.ATLASSIAN_API_TOKEN;
+      this.env.JIRA_USERNAME ?? this.env.JIRA_EMAIL ?? this.env.ATLASSIAN_EMAIL;
+    const apiToken = this.env.JIRA_API_TOKEN ?? this.env.ATLASSIAN_API_TOKEN;
     const basicToken = this.env.JIRA_BASIC_AUTH_TOKEN;
 
     let authHeader: string;

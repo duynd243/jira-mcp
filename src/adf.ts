@@ -8,9 +8,7 @@ export interface AdfNode {
 
 export function isAdfDoc(value: unknown): value is AdfNode {
   return (
-    isRecord(value) &&
-    value.type === "doc" &&
-    Array.isArray(value.content)
+    isRecord(value) && value.type === "doc" && Array.isArray(value.content)
   );
 }
 
@@ -37,12 +35,16 @@ function renderNode(value: unknown, ctx: RenderCtx): string {
 
     case "heading": {
       const level = attrs(value).level;
-      const depth = typeof level === "number" ? Math.min(Math.max(level, 1), 6) : 2;
+      const depth =
+        typeof level === "number" ? Math.min(Math.max(level, 1), 6) : 2;
       return `\n${"#".repeat(depth)} ${renderInlineChildren(children, ctx).trim()}\n`;
     }
 
     case "text":
-      return applyMarks(typeof value.text === "string" ? value.text : "", value.marks);
+      return applyMarks(
+        typeof value.text === "string" ? value.text : "",
+        value.marks,
+      );
 
     case "hardBreak":
       return "\n";
@@ -56,8 +58,13 @@ function renderNode(value: unknown, ctx: RenderCtx): string {
     }
 
     case "orderedList": {
-      const start = typeof attrs(value).order === "number" ? (attrs(value).order as number) : 1;
-      const lines = children.map((item, idx) => renderListItem(item, `${start + idx}.`, ctx));
+      const start =
+        typeof attrs(value).order === "number"
+          ? (attrs(value).order as number)
+          : 1;
+      const lines = children.map((item, idx) =>
+        renderListItem(item, `${start + idx}.`, ctx),
+      );
       return `${ctx.listDepth === 0 ? "\n" : ""}${lines.join("")}${ctx.listDepth === 0 ? "\n" : ""}`;
     }
 
@@ -65,7 +72,10 @@ function renderNode(value: unknown, ctx: RenderCtx): string {
       return renderListItem(value, "-", ctx);
 
     case "blockquote": {
-      const inner = children.map((c) => renderNode(c, ctx)).join("").trim();
+      const inner = children
+        .map((c) => renderNode(c, ctx))
+        .join("")
+        .trim();
       const quoted = inner
         .split("\n")
         .map((line) => (line ? `> ${line}` : ">"))
@@ -74,15 +84,20 @@ function renderNode(value: unknown, ctx: RenderCtx): string {
     }
 
     case "codeBlock": {
-      const lang = typeof attrs(value).language === "string" ? attrs(value).language : "";
+      const lang =
+        typeof attrs(value).language === "string" ? attrs(value).language : "";
       const code = children.map((c) => renderRawText(c)).join("");
       return `\n\`\`\`${lang}\n${code.trimEnd()}\n\`\`\`\n`;
     }
 
     case "panel": {
       const rawPanelType = attrs(value).panelType;
-      const panelType = typeof rawPanelType === "string" ? rawPanelType.toUpperCase() : "";
-      const inner = children.map((c) => renderNode(c, ctx)).join("").trim();
+      const panelType =
+        typeof rawPanelType === "string" ? rawPanelType.toUpperCase() : "";
+      const inner = children
+        .map((c) => renderNode(c, ctx))
+        .join("")
+        .trim();
       const prefix = panelType ? `[${panelType}] ` : "";
       return `\n> ${prefix}${inner.replace(/\n/g, "\n> ")}\n`;
     }
@@ -94,14 +109,18 @@ function renderNode(value: unknown, ctx: RenderCtx): string {
     case "blockCard":
     case "embedCard": {
       const url = attrs(value).url;
-      return typeof url === "string" ? url : renderInlineChildren(children, ctx);
+      return typeof url === "string"
+        ? url
+        : renderInlineChildren(children, ctx);
     }
 
     case "mention": {
       const text = attrs(value).text;
       if (typeof text === "string" && text) return text;
       const id = attrs(value).id;
-      return typeof id === "string" ? `@${id}` : renderInlineChildren(children, ctx);
+      return typeof id === "string"
+        ? `@${id}`
+        : renderInlineChildren(children, ctx);
     }
 
     case "status": {
@@ -125,20 +144,32 @@ function renderNode(value: unknown, ctx: RenderCtx): string {
 
     case "mediaSingle":
     case "mediaGroup": {
-      const rendered = children.map((c) => renderNode(c, ctx)).filter(Boolean).join("\n");
+      const rendered = children
+        .map((c) => renderNode(c, ctx))
+        .filter(Boolean)
+        .join("\n");
       return rendered ? `\n${rendered}\n` : "";
     }
 
     case "media": {
       const a = attrs(value);
-      const alt = typeof a.alt === "string" ? a.alt : typeof a.id === "string" ? a.id : "attachment";
+      const alt =
+        typeof a.alt === "string"
+          ? a.alt
+          : typeof a.id === "string"
+            ? a.id
+            : "attachment";
       return `[attachment: ${alt}]`;
     }
 
     case "expand":
     case "nestedExpand": {
-      const title = typeof attrs(value).title === "string" ? attrs(value).title : "";
-      const inner = children.map((c) => renderNode(c, ctx)).join("").trim();
+      const title =
+        typeof attrs(value).title === "string" ? attrs(value).title : "";
+      const inner = children
+        .map((c) => renderNode(c, ctx))
+        .join("")
+        .trim();
       return title ? `\n**${title}**\n${inner}\n` : `\n${inner}\n`;
     }
 
@@ -152,8 +183,15 @@ function renderListItem(item: unknown, bullet: string, ctx: RenderCtx): string {
   const indent = "  ".repeat(ctx.listDepth);
   const parts: string[] = [];
   for (const child of childContent(item)) {
-    if (isRecord(child) && (child.type === "bulletList" || child.type === "orderedList")) {
-      parts.push(renderNode(child, { listDepth: ctx.listDepth + 1 }).replace(/^\n/, "").replace(/\n$/, ""));
+    if (
+      isRecord(child) &&
+      (child.type === "bulletList" || child.type === "orderedList")
+    ) {
+      parts.push(
+        renderNode(child, { listDepth: ctx.listDepth + 1 })
+          .replace(/^\n/, "")
+          .replace(/\n$/, ""),
+      );
     } else {
       const text = renderNode(child, { listDepth: ctx.listDepth + 1 }).trim();
       if (text) parts.push(text);
@@ -175,7 +213,8 @@ function renderTable(rows: unknown[], ctx: RenderCtx): string {
     if (!isRecord(row) || row.type !== "tableRow") continue;
     const cells = childContent(row).filter(
       (cell): cell is Record<string, unknown> =>
-        isRecord(cell) && (cell.type === "tableHeader" || cell.type === "tableCell"),
+        isRecord(cell) &&
+        (cell.type === "tableHeader" || cell.type === "tableCell"),
     );
     if (rowIndex === 0 && cells.some((c) => c.type === "tableHeader")) {
       hasHeaderRow = true;
@@ -194,7 +233,10 @@ function renderTable(rows: unknown[], ctx: RenderCtx): string {
 
   if (matrix.length === 0) return "";
   const colCount = Math.max(...matrix.map((r) => r.length));
-  const padded = matrix.map((r) => [...r, ...Array(Math.max(0, colCount - r.length)).fill("")]);
+  const padded = matrix.map((r) => [
+    ...r,
+    ...Array(Math.max(0, colCount - r.length)).fill(""),
+  ]);
 
   const lines: string[] = [];
   if (hasHeaderRow) {
@@ -220,7 +262,8 @@ function renderInlineChildren(children: unknown[], ctx: RenderCtx): string {
 
 function renderRawText(value: unknown): string {
   if (!isRecord(value)) return "";
-  if (value.type === "text" && typeof value.text === "string") return value.text;
+  if (value.type === "text" && typeof value.text === "string")
+    return value.text;
   if (value.type === "hardBreak") return "\n";
   return childContent(value).map(renderRawText).join("");
 }

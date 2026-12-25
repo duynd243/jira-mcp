@@ -13,10 +13,14 @@ export function getString(value: unknown): string {
 }
 
 export function getNumber(value: unknown): number | undefined {
-  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+  return typeof value === "number" && Number.isFinite(value)
+    ? value
+    : undefined;
 }
 
-export function clean<T extends Record<string, unknown>>(obj: T): Record<string, unknown> {
+export function clean<T extends Record<string, unknown>>(
+  obj: T,
+): Record<string, unknown> {
   return Object.fromEntries(
     Object.entries(obj).filter(([, value]) => value !== undefined),
   );
@@ -30,7 +34,8 @@ export function unique(values: string[]): string[] {
   return [...new Set(values.filter((value) => value.trim().length > 0))];
 }
 
-export type QueryValue = string | number | boolean | string[] | number[] | undefined;
+export type QueryValue =
+  string | number | boolean | string[] | number[] | undefined;
 
 export function httpOptions(
   query?: Record<string, QueryValue>,

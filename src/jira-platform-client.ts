@@ -14,9 +14,19 @@ import {
 } from "./helpers.js";
 
 export interface JiraHttp {
-  get<T>(path: string, options?: { query?: Record<string, QueryValue>; signal?: AbortSignal }): Promise<T>;
-  post<T>(path: string, body?: unknown, options?: { query?: Record<string, QueryValue>; signal?: AbortSignal }): Promise<T>;
-  getBuffer(path: string, options?: { signal?: AbortSignal }): Promise<ArrayBuffer>;
+  get<T>(
+    path: string,
+    options?: { query?: Record<string, QueryValue>; signal?: AbortSignal },
+  ): Promise<T>;
+  post<T>(
+    path: string,
+    body?: unknown,
+    options?: { query?: Record<string, QueryValue>; signal?: AbortSignal },
+  ): Promise<T>;
+  getBuffer(
+    path: string,
+    options?: { signal?: AbortSignal },
+  ): Promise<ArrayBuffer>;
   readonly baseUrl?: string;
 }
 
@@ -43,18 +53,23 @@ export class JiraPlatformClient {
     return this.http.baseUrl ?? "";
   }
 
-  async listProjects(params: {
-    startAt?: number;
-    maxResults?: number;
-    orderBy?: string;
-    query?: string;
-    typeKey?: string;
-    categoryId?: number;
-    action?: string;
-    signal?: AbortSignal;
-  } = {}): Promise<unknown> {
+  async listProjects(
+    params: {
+      startAt?: number;
+      maxResults?: number;
+      orderBy?: string;
+      query?: string;
+      typeKey?: string;
+      categoryId?: number;
+      action?: string;
+      signal?: AbortSignal;
+    } = {},
+  ): Promise<unknown> {
     const { signal, ...query } = params;
-    return this.http.get("/rest/api/3/project/search", httpOptions(query, signal));
+    return this.http.get(
+      "/rest/api/3/project/search",
+      httpOptions(query, signal),
+    );
   }
 
   async searchIssues(params: {
@@ -82,7 +97,10 @@ export class JiraPlatformClient {
     signal?: AbortSignal;
   }): Promise<unknown> {
     const { issueIdOrKey, signal, ...query } = params;
-    return this.http.get(`/rest/api/3/issue/${encodeURIComponent(issueIdOrKey)}`, httpOptions(query, signal));
+    return this.http.get(
+      `/rest/api/3/issue/${encodeURIComponent(issueIdOrKey)}`,
+      httpOptions(query, signal),
+    );
   }
 
   async getTransitions(params: {
@@ -93,7 +111,10 @@ export class JiraPlatformClient {
     signal?: AbortSignal;
   }): Promise<unknown> {
     const { issueIdOrKey, signal, ...query } = params;
-    return this.http.get(`/rest/api/3/issue/${encodeURIComponent(issueIdOrKey)}/transitions`, httpOptions(query, signal));
+    return this.http.get(
+      `/rest/api/3/issue/${encodeURIComponent(issueIdOrKey)}/transitions`,
+      httpOptions(query, signal),
+    );
   }
 
   async getComments(params: {
@@ -105,7 +126,10 @@ export class JiraPlatformClient {
     signal?: AbortSignal;
   }): Promise<unknown> {
     const { issueIdOrKey, signal, ...query } = params;
-    return this.http.get(`/rest/api/3/issue/${encodeURIComponent(issueIdOrKey)}/comment`, httpOptions(query, signal));
+    return this.http.get(
+      `/rest/api/3/issue/${encodeURIComponent(issueIdOrKey)}/comment`,
+      httpOptions(query, signal),
+    );
   }
 
   async getWorklog(params: {
@@ -118,11 +142,18 @@ export class JiraPlatformClient {
     signal?: AbortSignal;
   }): Promise<unknown> {
     const { issueIdOrKey, signal, ...query } = params;
-    return this.http.get(`/rest/api/3/issue/${encodeURIComponent(issueIdOrKey)}/worklog`, httpOptions(query, signal));
+    return this.http.get(
+      `/rest/api/3/issue/${encodeURIComponent(issueIdOrKey)}/worklog`,
+      httpOptions(query, signal),
+    );
   }
 
-  async getIssueLinkTypes(params: { signal?: AbortSignal } = {}): Promise<unknown> {
-    return this.http.get("/rest/api/3/issueLinkType", { signal: params.signal });
+  async getIssueLinkTypes(
+    params: { signal?: AbortSignal } = {},
+  ): Promise<unknown> {
+    return this.http.get("/rest/api/3/issueLinkType", {
+      signal: params.signal,
+    });
   }
 
   async getProjectVersions(params: {
@@ -131,7 +162,10 @@ export class JiraPlatformClient {
     signal?: AbortSignal;
   }): Promise<unknown> {
     const { projectIdOrKey, signal, ...query } = params;
-    return this.http.get(`/rest/api/3/project/${encodeURIComponent(projectIdOrKey)}/versions`, httpOptions(query, signal));
+    return this.http.get(
+      `/rest/api/3/project/${encodeURIComponent(projectIdOrKey)}/versions`,
+      httpOptions(query, signal),
+    );
   }
 
   async getProjectIssues(params: {
@@ -149,18 +183,23 @@ export class JiraPlatformClient {
     });
   }
 
-  async searchFields(params: {
-    startAt?: number;
-    maxResults?: number;
-    type?: string;
-    id?: string[];
-    query?: string;
-    orderBy?: string;
-    expand?: string[];
-    signal?: AbortSignal;
-  } = {}): Promise<unknown> {
+  async searchFields(
+    params: {
+      startAt?: number;
+      maxResults?: number;
+      type?: string;
+      id?: string[];
+      query?: string;
+      orderBy?: string;
+      expand?: string[];
+      signal?: AbortSignal;
+    } = {},
+  ): Promise<unknown> {
     const { signal, ...query } = params;
-    return this.http.get("/rest/api/3/field/search", httpOptions(query, signal));
+    return this.http.get(
+      "/rest/api/3/field/search",
+      httpOptions(query, signal),
+    );
   }
 
   async getUserProfile(params: {
@@ -182,7 +221,9 @@ export class JiraPlatformClient {
     signal?: AbortSignal;
   }): Promise<unknown> {
     const { signal, ...body } = params;
-    return this.http.post("/rest/api/3/changelog/bulkfetch", clean(body), { signal });
+    return this.http.post("/rest/api/3/changelog/bulkfetch", clean(body), {
+      signal,
+    });
   }
 
   async downloadAttachments(params: {
@@ -192,7 +233,9 @@ export class JiraPlatformClient {
     signal?: AbortSignal;
   }): Promise<AttachmentDownloadResult> {
     const attachments = await this.resolveAttachments(params);
-    const outputDir = resolve(params.outputDir ?? DEFAULT_ATTACHMENT_OUTPUT_DIR);
+    const outputDir = resolve(
+      params.outputDir ?? DEFAULT_ATTACHMENT_OUTPUT_DIR,
+    );
     await mkdir(outputDir, { recursive: true });
 
     const usedNames = new Set<string>();
@@ -201,16 +244,25 @@ export class JiraPlatformClient {
     for (const attachment of attachments) {
       const id = getString(attachment.id);
       if (!id) continue;
-      const originalFilename = getString(attachment.filename) || `attachment-${id}`;
-      const filename = uniqueFilename(sanitizeFilename(originalFilename), usedNames);
+      const originalFilename =
+        getString(attachment.filename) || `attachment-${id}`;
+      const filename = uniqueFilename(
+        sanitizeFilename(originalFilename),
+        usedNames,
+      );
       const outputPath = resolve(join(outputDir, filename));
       if (!outputPath.startsWith(`${outputDir}/`) && outputPath !== outputDir) {
-        throw new Error(`Refusing to write attachment outside output directory: ${originalFilename}`);
+        throw new Error(
+          `Refusing to write attachment outside output directory: ${originalFilename}`,
+        );
       }
       const bytes = Buffer.from(
-        await this.http.getBuffer(`/rest/api/3/attachment/content/${encodeURIComponent(id)}`, {
-          signal: params.signal,
-        }),
+        await this.http.getBuffer(
+          `/rest/api/3/attachment/content/${encodeURIComponent(id)}`,
+          {
+            signal: params.signal,
+          },
+        ),
       );
       await writeFile(outputPath, bytes);
       downloaded.push({
@@ -251,14 +303,19 @@ export class JiraPlatformClient {
     if (params.attachmentIds?.length) {
       if (params.issueIdOrKey) {
         const allowed = new Set(params.attachmentIds);
-        return [...byId.values()].filter((item) => allowed.has(getString(item.id)));
+        return [...byId.values()].filter((item) =>
+          allowed.has(getString(item.id)),
+        );
       }
       for (const id of params.attachmentIds) {
         if (byId.has(id)) continue;
         const meta = asRecord(
-          await this.http.get(`/rest/api/3/attachment/${encodeURIComponent(id)}`, {
-            signal: params.signal,
-          }),
+          await this.http.get(
+            `/rest/api/3/attachment/${encodeURIComponent(id)}`,
+            {
+              signal: params.signal,
+            },
+          ),
         );
         byId.set(id, { id, ...meta });
       }

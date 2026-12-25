@@ -61,6 +61,7 @@ Compatible with both [`mcp-atlassian`](https://github.com/sooperset/mcp-atlassia
 ### 4. Start Using
 
 Ask your AI assistant to:
+
 - **"What is PROJ-123 about?"**
 - **"Find open stories assigned to me in PROJ"**
 - **"What is the active sprint on the PROJ board and list its issues?"**
@@ -68,26 +69,26 @@ Ask your AI assistant to:
 
 ## Tools (18 Read-Only)
 
-| Tool | Format | Purpose |
-|---|---|---|
-| `jira_get_issue` | Markdown (or TOON with `fields`) | Full ticket context by default; raw selected fields when `fields` is passed |
-| `jira_search_issues` | TOON | Enhanced JQL search (`/rest/api/3/search/jql`) |
-| `jira_list_projects` | TOON | List/search projects |
-| `jira_get_transitions` | TOON | Available workflow transitions |
-| `jira_get_worklog` | TOON | Issue worklogs |
-| `jira_get_issue_link_types` | TOON | Issue link types |
-| `jira_get_project_versions` | TOON | Project versions/releases |
-| `jira_get_project_issues` | TOON | Issues in a project |
-| `jira_search_fields` | TOON | Search Jira field definitions |
-| `jira_batch_get_changelogs` | TOON | Bulk fetch issue changelogs |
-| `jira_get_user_profile` | TOON | User profile lookup |
-| `jira_download_attachments` | TOON | Download issue attachments locally |
-| `jira_get_agile_boards` | TOON | List Agile boards |
-| `jira_get_board_issues` | TOON | Issues on a board |
-| `jira_get_sprints_from_board` | TOON | Sprints on a board |
-| `jira_get_sprint_issues` | TOON | Issues in a sprint |
-| `jira_get_backlog_issues` | TOON | Backlog issues on a board |
-| `jira_get_epic_issues` | TOON | Issues in an epic |
+| Tool                          | Format                           | Purpose                                                                     |
+| ----------------------------- | -------------------------------- | --------------------------------------------------------------------------- |
+| `jira_get_issue`              | Markdown (or TOON with `fields`) | Full ticket context by default; raw selected fields when `fields` is passed |
+| `jira_search_issues`          | TOON                             | Enhanced JQL search (`/rest/api/3/search/jql`)                              |
+| `jira_list_projects`          | TOON                             | List/search projects                                                        |
+| `jira_get_transitions`        | TOON                             | Available workflow transitions                                              |
+| `jira_get_worklog`            | TOON                             | Issue worklogs                                                              |
+| `jira_get_issue_link_types`   | TOON                             | Issue link types                                                            |
+| `jira_get_project_versions`   | TOON                             | Project versions/releases                                                   |
+| `jira_get_project_issues`     | TOON                             | Issues in a project                                                         |
+| `jira_search_fields`          | TOON                             | Search Jira field definitions                                               |
+| `jira_batch_get_changelogs`   | TOON                             | Bulk fetch issue changelogs                                                 |
+| `jira_get_user_profile`       | TOON                             | User profile lookup                                                         |
+| `jira_download_attachments`   | TOON                             | Download issue attachments locally                                          |
+| `jira_get_agile_boards`       | TOON                             | List Agile boards                                                           |
+| `jira_get_board_issues`       | TOON                             | Issues on a board                                                           |
+| `jira_get_sprints_from_board` | TOON                             | Sprints on a board                                                          |
+| `jira_get_sprint_issues`      | TOON                             | Issues in a sprint                                                          |
+| `jira_get_backlog_issues`     | TOON                             | Backlog issues on a board                                                   |
+| `jira_get_epic_issues`        | TOON                             | Issues in an epic                                                           |
 
 ## Development
 

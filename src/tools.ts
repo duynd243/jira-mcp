@@ -3,7 +3,10 @@ import { z } from "zod";
 
 import { formatToonOutput, type CompactOptions } from "./compact.js";
 import { errorMessage } from "./helpers.js";
-import { getJiraIssueContext, renderJiraIssueMarkdown } from "./jira-context.js";
+import {
+  getJiraIssueContext,
+  renderJiraIssueMarkdown,
+} from "./jira-context.js";
 import { JiraPlatformClient } from "./jira-platform-client.js";
 import { JiraSoftwareClient } from "./jira-software-client.js";
 
@@ -68,7 +71,10 @@ function registerToonTool<TShape extends z.ZodRawShape>(
   name: string,
   description: string,
   inputSchema: TShape,
-  handler: (args: z.infer<z.ZodObject<TShape>>, signal?: AbortSignal) => Promise<unknown>,
+  handler: (
+    args: z.infer<z.ZodObject<TShape>>,
+    signal?: AbortSignal,
+  ) => Promise<unknown>,
   compactOptions?: CompactOptions,
 ): void {
   const schema: z.ZodType = z.object(inputSchema);
@@ -81,7 +87,10 @@ function registerToonTool<TShape extends z.ZodRawShape>(
     },
     async (args, extra) => {
       try {
-        const result = await handler(args as z.infer<z.ZodObject<TShape>>, extra.signal);
+        const result = await handler(
+          args as z.infer<z.ZodObject<TShape>>,
+          extra.signal,
+        );
         return textResult(formatToonOutput(result, compactOptions));
       } catch (error) {
         return errorResult(error);
@@ -90,7 +99,10 @@ function registerToonTool<TShape extends z.ZodRawShape>(
   );
 }
 
-export function registerJiraTools(server: McpServer, deps: RegisterJiraToolsDeps = {}): void {
+export function registerJiraTools(
+  server: McpServer,
+  deps: RegisterJiraToolsDeps = {},
+): void {
   const jira = deps.platform ?? new JiraPlatformClient();
   const software = deps.software ?? new JiraSoftwareClient();
 
@@ -99,9 +111,13 @@ export function registerJiraTools(server: McpServer, deps: RegisterJiraToolsDeps
     "jira_get_issue",
     {
       description:
-        "Get a Jira issue by key or ID. By default returns compact Markdown context (metadata, parent/subtasks/linked issues, description, acceptance criteria, attachments, extracted links, and recent comments). Pass `fields` (e.g. [\"customfield_10010\"] or [\"*all\"]) to return raw selected fields in compact TOON format instead.",
+        'Get a Jira issue by key or ID. By default returns compact Markdown context (metadata, parent/subtasks/linked issues, description, acceptance criteria, attachments, extracted links, and recent comments). Pass `fields` (e.g. ["customfield_10010"] or ["*all"]) to return raw selected fields in compact TOON format instead.',
       inputSchema: {
-        key: z.string().min(1).optional().describe("Jira issue key or ID (e.g. PROJ-123)"),
+        key: z
+          .string()
+          .min(1)
+          .optional()
+          .describe("Jira issue key or ID (e.g. PROJ-123)"),
         issueKey: z
           .string()
           .min(1)
@@ -127,12 +143,14 @@ export function registerJiraTools(server: McpServer, deps: RegisterJiraToolsDeps
           .min(0)
           .max(100)
           .optional()
-          .describe("Maximum number of recent comments in Markdown mode (default: 5)"),
+          .describe(
+            "Maximum number of recent comments in Markdown mode (default: 5)",
+          ),
         fields: z
           .array(z.string())
           .optional()
           .describe(
-            "Escape hatch: explicit Jira fields to fetch (or [\"*all\"]). When set, returns compact TOON instead of Markdown.",
+            'Escape hatch: explicit Jira fields to fetch (or ["*all"]). When set, returns compact TOON instead of Markdown.',
           ),
         expand: z
           .array(z.string())
@@ -143,11 +161,17 @@ export function registerJiraTools(server: McpServer, deps: RegisterJiraToolsDeps
     },
     async (args, extra) => {
       try {
-        const issueKey = args.key ?? args.issueKey ?? args.issueIdOrKey ?? args.issue_key;
+        const issueKey =
+          args.key ?? args.issueKey ?? args.issueIdOrKey ?? args.issue_key;
         if (!issueKey) {
-          throw new Error("Missing required Jira issue key. Provide `key` (e.g. PROJ-123).");
+          throw new Error(
+            "Missing required Jira issue key. Provide `key` (e.g. PROJ-123).",
+          );
         }
-        if ((args.fields && args.fields.length > 0) || (args.expand && args.expand.length > 0)) {
+        if (
+          (args.fields && args.fields.length > 0) ||
+          (args.expand && args.expand.length > 0)
+        ) {
           const result = await jira.getIssue({
             issueIdOrKey: issueKey,
             fields: args.fields ?? DEFAULT_ISSUE_FIELDS,
@@ -179,7 +203,10 @@ export function registerJiraTools(server: McpServer, deps: RegisterJiraToolsDeps
     "Search Jira issues using enhanced JQL search (/rest/api/3/search/jql) with nextPageToken pagination. Defaults to compact issue fields.",
     {
       jql: z.string().min(1).describe("JQL query string"),
-      fields: z.array(z.string()).optional().describe("Fields to return (defaults to compact summary fields)"),
+      fields: z
+        .array(z.string())
+        .optional()
+        .describe("Fields to return (defaults to compact summary fields)"),
       expand: z.array(z.string()).optional(),
       properties: z.array(z.string()).optional(),
       maxResults: z.number().int().min(1).max(100).optional(),

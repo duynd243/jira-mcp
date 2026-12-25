@@ -21,8 +21,12 @@ export function extractLinks(value: unknown): ExtractedLinks {
   collectLinkText(value, corpus, new WeakSet<object>());
   const text = corpus.join("\n");
   const urls = unique((text.match(URL_RE) ?? []).map(trimUrl));
-  const jiraKeysFromText = unique(text.replace(URL_RE, " ").match(JIRA_KEY_RE) ?? []);
-  const jiraKeysFromUrls = unique(urls.flatMap((url) => jiraKeyFromBrowseUrl(url) ?? []));
+  const jiraKeysFromText = unique(
+    text.replace(URL_RE, " ").match(JIRA_KEY_RE) ?? [],
+  );
+  const jiraKeysFromUrls = unique(
+    urls.flatMap((url) => jiraKeyFromBrowseUrl(url) ?? []),
+  );
   const jiraKeys = unique([...jiraKeysFromText, ...jiraKeysFromUrls]);
   const figmaUrls = urls.filter((url) => url.includes("figma.com"));
   const confluenceUrls = urls.filter((url) => url.includes("/wiki/"));
@@ -49,7 +53,11 @@ export function jiraKeyFromBrowseUrl(url: string): string | undefined {
   return url.match(JIRA_BROWSE_RE)?.[1];
 }
 
-function collectLinkText(value: unknown, corpus: string[], seen: WeakSet<object>): void {
+function collectLinkText(
+  value: unknown,
+  corpus: string[],
+  seen: WeakSet<object>,
+): void {
   if (value === null || value === undefined) return;
   if (typeof value === "string") {
     corpus.push(value);

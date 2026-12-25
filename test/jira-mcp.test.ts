@@ -95,15 +95,47 @@ describe("adfToMarkdown", () => {
             {
               type: "tableRow",
               content: [
-                { type: "tableHeader", content: [{ type: "paragraph", content: [{ type: "text", text: "Region" }] }] },
-                { type: "tableHeader", content: [{ type: "paragraph", content: [{ type: "text", text: "Team" }] }] },
+                {
+                  type: "tableHeader",
+                  content: [
+                    {
+                      type: "paragraph",
+                      content: [{ type: "text", text: "Region" }],
+                    },
+                  ],
+                },
+                {
+                  type: "tableHeader",
+                  content: [
+                    {
+                      type: "paragraph",
+                      content: [{ type: "text", text: "Team" }],
+                    },
+                  ],
+                },
               ],
             },
             {
               type: "tableRow",
               content: [
-                { type: "tableCell", content: [{ type: "paragraph", content: [{ type: "text", text: "US" }] }] },
-                { type: "tableCell", content: [{ type: "paragraph", content: [{ type: "text", text: "Team US" }] }] },
+                {
+                  type: "tableCell",
+                  content: [
+                    {
+                      type: "paragraph",
+                      content: [{ type: "text", text: "US" }],
+                    },
+                  ],
+                },
+                {
+                  type: "tableCell",
+                  content: [
+                    {
+                      type: "paragraph",
+                      content: [{ type: "text", text: "Team US" }],
+                    },
+                  ],
+                },
               ],
             },
           ],
@@ -111,8 +143,24 @@ describe("adfToMarkdown", () => {
         {
           type: "bulletList",
           content: [
-            { type: "listItem", content: [{ type: "paragraph", content: [{ type: "text", text: "Rule 1" }] }] },
-            { type: "listItem", content: [{ type: "paragraph", content: [{ type: "text", text: "Rule 2" }] }] },
+            {
+              type: "listItem",
+              content: [
+                {
+                  type: "paragraph",
+                  content: [{ type: "text", text: "Rule 1" }],
+                },
+              ],
+            },
+            {
+              type: "listItem",
+              content: [
+                {
+                  type: "paragraph",
+                  content: [{ type: "text", text: "Rule 2" }],
+                },
+              ],
+            },
           ],
         },
       ],
@@ -143,7 +191,10 @@ describe("compactJiraData & formatToonOutput", () => {
           self: "https://example.atlassian.net/rest/api/3/user?accountId=123",
           accountId: "123",
           emailAddress: "alice@example.com",
-          avatarUrls: { "48x48": "https://avatar/48", "24x24": "https://avatar/24" },
+          avatarUrls: {
+            "48x48": "https://avatar/48",
+            "24x24": "https://avatar/24",
+          },
           displayName: "Alice",
           accountType: "atlassian",
         },
@@ -162,7 +213,12 @@ describe("compactJiraData & formatToonOutput", () => {
         description: {
           type: "doc",
           version: 1,
-          content: [{ type: "paragraph", content: [{ type: "text", text: "Hello ADF" }] }],
+          content: [
+            {
+              type: "paragraph",
+              content: [{ type: "text", text: "Hello ADF" }],
+            },
+          ],
         },
       },
     };
@@ -184,7 +240,12 @@ describe("compactJiraData & formatToonOutput", () => {
 
   it("keeps emailAddress when keepEmail=true", () => {
     const compacted = compactJiraData(
-      { accountId: "123", displayName: "Alice", emailAddress: "alice@example.com", avatarUrls: { "48x48": "x" } },
+      {
+        accountId: "123",
+        displayName: "Alice",
+        emailAddress: "alice@example.com",
+        avatarUrls: { "48x48": "x" },
+      },
       { keepEmail: true },
     ) as Record<string, unknown>;
     assert.equal(compacted.emailAddress, "alice@example.com");
@@ -223,11 +284,23 @@ describe("getJiraIssueContext & renderJiraIssueMarkdown", () => {
               type: "doc",
               version: 1,
               content: [
-                { type: "paragraph", content: [{ type: "text", text: "Create 6 teams. See TEST-10." }] },
+                {
+                  type: "paragraph",
+                  content: [
+                    { type: "text", text: "Create 6 teams. See TEST-10." },
+                  ],
+                },
               ],
             },
             customfield_10100: "All 6 teams created in QA",
-            attachment: [{ id: "99", filename: "shot.png", mimeType: "image/png", size: 20480 }],
+            attachment: [
+              {
+                id: "99",
+                filename: "shot.png",
+                mimeType: "image/png",
+                size: 20480,
+              },
+            ],
           },
         };
       },
@@ -241,7 +314,12 @@ describe("getJiraIssueContext & renderJiraIssueMarkdown", () => {
               body: {
                 type: "doc",
                 version: 1,
-                content: [{ type: "paragraph", content: [{ type: "text", text: "Updated config." }] }],
+                content: [
+                  {
+                    type: "paragraph",
+                    content: [{ type: "text", text: "Updated config." }],
+                  },
+                ],
               },
             },
           ],
@@ -255,10 +333,16 @@ describe("getJiraIssueContext & renderJiraIssueMarkdown", () => {
     assert.ok(md.includes("# TEST-42: Add team assignment"));
     assert.ok(md.includes("- Status: Ready for QA"));
     assert.ok(md.includes("## Description\n\nCreate 6 teams. See TEST-10."));
-    assert.ok(md.includes("## Acceptance Criteria\n\nAll 6 teams created in QA"));
-    assert.ok(md.includes("## Attachments\n- shot.png (id: 99, image/png, 20 KB)"));
+    assert.ok(
+      md.includes("## Acceptance Criteria\n\nAll 6 teams created in QA"),
+    );
+    assert.ok(
+      md.includes("## Attachments\n- shot.png (id: 99, image/png, 20 KB)"),
+    );
     assert.ok(md.includes("## Related Jira Keys From Text\n- TEST-10"));
-    assert.ok(md.includes("### Carol (2026-12-07 05:17 -0500)\n\nUpdated config."));
+    assert.ok(
+      md.includes("### Carol (2026-12-07 05:17 -0500)\n\nUpdated config."),
+    );
   });
 });
 
@@ -267,10 +351,14 @@ describe("MCP tool registration", () => {
     const server = new McpServer({ name: "jira-mcp-test", version: "0.1.0" });
     registerJiraTools(server);
 
-    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    const [clientTransport, serverTransport] =
+      InMemoryTransport.createLinkedPair();
     const client = new Client({ name: "test-client", version: "0.1.0" });
 
-    await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
+    await Promise.all([
+      server.connect(serverTransport),
+      client.connect(clientTransport),
+    ]);
 
     const { tools } = await client.listTools();
     const names = tools.map((t) => t.name).sort();
@@ -279,10 +367,20 @@ describe("MCP tool registration", () => {
     assert.ok(names.includes("jira_get_issue"));
     assert.ok(!names.includes("jira_issue"));
     assert.ok(names.includes("jira_search_issues"));
-    assert.ok(!names.some((n) => /create_|update_|delete_|transition_issue|add_|remove_|move_|rank_|link_to/.test(n)));
+    assert.ok(
+      !names.some((n) =>
+        /create_|update_|delete_|transition_issue|add_|remove_|move_|rank_|link_to/.test(
+          n,
+        ),
+      ),
+    );
 
     for (const tool of tools) {
-      assert.equal(tool.annotations?.readOnlyHint, true, `${tool.name} should have readOnlyHint=true`);
+      assert.equal(
+        tool.annotations?.readOnlyHint,
+        true,
+        `${tool.name} should have readOnlyHint=true`,
+      );
     }
 
     await client.close();

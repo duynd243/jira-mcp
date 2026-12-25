@@ -43,7 +43,10 @@ export interface CompactOptions {
  * empty/null fields, empty custom fields) and converts embedded ADF documents
  * into compact Markdown text.
  */
-export function compactJiraData(value: unknown, options: CompactOptions = {}): unknown {
+export function compactJiraData(
+  value: unknown,
+  options: CompactOptions = {},
+): unknown {
   if (value === null || value === undefined) return undefined;
 
   if (typeof value === "string") {
@@ -84,13 +87,17 @@ export function compactJiraData(value: unknown, options: CompactOptions = {}): u
     const isJiraEnumObject =
       typeof record.name === "string" &&
       typeof record.id === "string" &&
-      ("statusCategory" in record || "subtask" in record || "iconUrl" in record);
+      ("statusCategory" in record ||
+        "subtask" in record ||
+        "iconUrl" in record);
 
     const out: Record<string, unknown> = {};
     for (const [key, val] of Object.entries(record)) {
       if (NOISY_KEYS.has(key)) continue;
-      if (!options.keepEmail && (key === "emailAddress" || key === "active")) continue;
-      if (isJiraEnumObject && (key === "description" || key === "subtask")) continue;
+      if (!options.keepEmail && (key === "emailAddress" || key === "active"))
+        continue;
+      if (isJiraEnumObject && (key === "description" || key === "subtask"))
+        continue;
 
       if (COLLECTION_KEYS.has(key) && Array.isArray(val) && val.length === 0) {
         out[key] = [];
@@ -112,7 +119,10 @@ export function compactJiraData(value: unknown, options: CompactOptions = {}): u
 /**
  * Compacts a Jira API response and encodes it as TOON (with JSON fallback).
  */
-export function formatToonOutput(data: unknown, options: CompactOptions = {}): string {
+export function formatToonOutput(
+  data: unknown,
+  options: CompactOptions = {},
+): string {
   const compacted = compactJiraData(data, options);
   if (compacted === undefined) {
     return Array.isArray(data) ? "[]" : "{}";

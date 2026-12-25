@@ -106,7 +106,12 @@ export async function getJiraIssueContext(
   const comments =
     options.includeComments === false
       ? []
-      : await getJiraComments(key, options.maxComments ?? 5, client, options.signal);
+      : await getJiraComments(
+          key,
+          options.maxComments ?? 5,
+          client,
+          options.signal,
+        );
 
   const attachments = parseAttachments(fields.attachment);
 
@@ -161,16 +166,24 @@ export function renderJiraIssueMarkdown(issue: JiraIssueContext): string {
   ].filter((line): line is string => Boolean(line));
 
   if (issue.labels.length) lines.push(`- Labels: ${issue.labels.join(", ")}`);
-  if (issue.components.length) lines.push(`- Components: ${issue.components.join(", ")}`);
-  if (issue.fixVersions.length) lines.push(`- Fix versions: ${issue.fixVersions.join(", ")}`);
-  if (issue.parent) lines.push("", "## Parent Issue", formatIssueReference(issue.parent));
+  if (issue.components.length)
+    lines.push(`- Components: ${issue.components.join(", ")}`);
+  if (issue.fixVersions.length)
+    lines.push(`- Fix versions: ${issue.fixVersions.join(", ")}`);
+  if (issue.parent)
+    lines.push("", "## Parent Issue", formatIssueReference(issue.parent));
   if (issue.subtasks.length) {
     lines.push("", "## Subtasks", ...issue.subtasks.map(formatIssueReference));
   }
   if (issue.linkedIssues.length) {
-    lines.push("", "## Linked Issues", ...issue.linkedIssues.map(formatIssueReference));
+    lines.push(
+      "",
+      "## Linked Issues",
+      ...issue.linkedIssues.map(formatIssueReference),
+    );
   }
-  if (issue.description) lines.push("", "## Description", "", issue.description);
+  if (issue.description)
+    lines.push("", "## Description", "", issue.description);
   if (issue.acceptanceCriteria.length) {
     lines.push("", "## Acceptance Criteria");
     for (const criteria of issue.acceptanceCriteria) lines.push("", criteria);
@@ -180,7 +193,11 @@ export function renderJiraIssueMarkdown(issue: JiraIssueContext): string {
       "",
       "## Attachments",
       ...issue.attachments.map((att) => {
-        const meta = [att.id ? `id: ${att.id}` : undefined, att.mimeType, formatSize(att.size)]
+        const meta = [
+          att.id ? `id: ${att.id}` : undefined,
+          att.mimeType,
+          formatSize(att.size),
+        ]
           .filter(Boolean)
           .join(", ");
         return `- ${att.filename}${meta ? ` (${meta})` : ""}`;
@@ -188,20 +205,39 @@ export function renderJiraIssueMarkdown(issue: JiraIssueContext): string {
     );
   }
   if (issue.links.figmaUrls.length) {
-    lines.push("", "## Figma Links", ...issue.links.figmaUrls.map((url) => `- ${url}`));
+    lines.push(
+      "",
+      "## Figma Links",
+      ...issue.links.figmaUrls.map((url) => `- ${url}`),
+    );
   }
   if (issue.links.confluenceUrls.length) {
-    lines.push("", "## Confluence Links", ...issue.links.confluenceUrls.map((url) => `- ${url}`));
+    lines.push(
+      "",
+      "## Confluence Links",
+      ...issue.links.confluenceUrls.map((url) => `- ${url}`),
+    );
   }
   const relatedKeys = issue.links.jiraKeys.filter((k) => k !== issue.key);
   if (relatedKeys.length) {
-    lines.push("", "## Related Jira Keys From Text", ...relatedKeys.map((k) => `- ${k}`));
+    lines.push(
+      "",
+      "## Related Jira Keys From Text",
+      ...relatedKeys.map((k) => `- ${k}`),
+    );
   }
   if (issue.comments.length) {
     lines.push("", "## Recent Comments");
     for (const comment of issue.comments) {
-      const ts = comment.created ? ` (${formatTimestamp(comment.created)})` : "";
-      lines.push("", `### ${comment.author ?? "Unknown"}${ts}`, "", comment.body);
+      const ts = comment.created
+        ? ` (${formatTimestamp(comment.created)})`
+        : "";
+      lines.push(
+        "",
+        `### ${comment.author ?? "Unknown"}${ts}`,
+        "",
+        comment.body,
+      );
     }
   }
 
@@ -272,13 +308,24 @@ function extractNamedCustomFields(
   return result;
 }
 
-function parseLinkedIssues(value: unknown, client: JiraContextClient): JiraIssueReference[] {
+function parseLinkedIssues(
+  value: unknown,
+  client: JiraContextClient,
+): JiraIssueReference[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((link) => {
     const record = asRecord(link);
     const linkType = getNamedObjectName(record.type) ?? "Linked issue";
-    const inward = parseJiraIssueReference(record.inwardIssue, client, "inward");
-    const outward = parseJiraIssueReference(record.outwardIssue, client, "outward");
+    const inward = parseJiraIssueReference(
+      record.inwardIssue,
+      client,
+      "inward",
+    );
+    const outward = parseJiraIssueReference(
+      record.outwardIssue,
+      client,
+      "outward",
+    );
     return [inward, outward]
       .filter((item): item is JiraIssueReference => Boolean(item))
       .map((item) => ({ ...item, relation: linkType }));
@@ -319,8 +366,10 @@ function parseJiraIssueReference(
 function extractFieldText(value: unknown): string {
   if (value === null || value === undefined) return "";
   if (typeof value === "string") return value.trim();
-  if (typeof value === "number" || typeof value === "boolean") return String(value);
-  if (Array.isArray(value)) return unique(value.map(extractFieldText).filter(Boolean)).join("\n");
+  if (typeof value === "number" || typeof value === "boolean")
+    return String(value);
+  if (Array.isArray(value))
+    return unique(value.map(extractFieldText).filter(Boolean)).join("\n");
   if (typeof value === "object") {
     const record = value as Record<string, unknown>;
     if (typeof record.value === "string") return record.value;
@@ -332,7 +381,9 @@ function extractFieldText(value: unknown): string {
 
 function formatTimestamp(ts: string): string {
   // Trim millisecond noise like 2026-12-07T05:17:05.098-0500 -> 2026-12-07 05:17 -0500
-  const m = ts.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})(?::\d{2}(?:\.\d+)?)?([+-]\d{2}:?\d{2}|Z)?$/);
+  const m = ts.match(
+    /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})(?::\d{2}(?:\.\d+)?)?([+-]\d{2}:?\d{2}|Z)?$/,
+  );
   if (!m) return ts;
   return `${m[1]} ${m[2]}${m[3] ? ` ${m[3]}` : ""}`;
 }
@@ -345,7 +396,9 @@ function formatSize(bytes?: number): string | undefined {
 }
 
 function getStringArray(value: unknown): string[] {
-  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string")
+    : [];
 }
 
 function getNamedObjectName(value: unknown): string | undefined {
@@ -355,7 +408,9 @@ function getNamedObjectName(value: unknown): string | undefined {
 
 function getNamedObjectArray(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
-  return value.map(getNamedObjectName).filter((item): item is string => Boolean(item));
+  return value
+    .map(getNamedObjectName)
+    .filter((item): item is string => Boolean(item));
 }
 
 function getUserDisplayName(value: unknown): string | undefined {
@@ -366,6 +421,8 @@ function getUserDisplayName(value: unknown): string | undefined {
 function stringRecord(value: unknown): Record<string, string> {
   const record = asRecord(value);
   return Object.fromEntries(
-    Object.entries(record).filter((entry): entry is [string, string] => typeof entry[1] === "string"),
+    Object.entries(record).filter(
+      (entry): entry is [string, string] => typeof entry[1] === "string",
+    ),
   );
 }

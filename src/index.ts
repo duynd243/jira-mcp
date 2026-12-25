@@ -27,6 +27,9 @@ async function main(): Promise<void> {
 }
 
 main().catch((error) => {
-  console.error("jira-mcp fatal error:", error instanceof Error ? error.message : String(error));
+  console.error(
+    "jira-mcp fatal error:",
+    error instanceof Error ? error.message : String(error),
+  );
   process.exit(1);
 });

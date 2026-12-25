@@ -41,15 +41,25 @@ export class JiraHttpClient {
     return this.auth.getConfig().baseUrl;
   }
 
-  async get<T>(pathOrUrl: string, options: Omit<RequestOptions, "method" | "body"> = {}): Promise<T> {
+  async get<T>(
+    pathOrUrl: string,
+    options: Omit<RequestOptions, "method" | "body"> = {},
+  ): Promise<T> {
     return this.request<T>(pathOrUrl, { ...options, method: "GET" });
   }
 
-  async post<T>(pathOrUrl: string, body?: unknown, options: Omit<RequestOptions, "method" | "body"> = {}): Promise<T> {
+  async post<T>(
+    pathOrUrl: string,
+    body?: unknown,
+    options: Omit<RequestOptions, "method" | "body"> = {},
+  ): Promise<T> {
     return this.request<T>(pathOrUrl, { ...options, method: "POST", body });
   }
 
-  async getBuffer(pathOrUrl: string, options: Omit<RequestOptions, "method" | "body"> = {}): Promise<ArrayBuffer> {
+  async getBuffer(
+    pathOrUrl: string,
+    options: Omit<RequestOptions, "method" | "body"> = {},
+  ): Promise<ArrayBuffer> {
     const response = await this.raw(pathOrUrl, { ...options, method: "GET" });
     return response.arrayBuffer();
   }
@@ -62,10 +72,15 @@ export class JiraHttpClient {
     if (!text.trim()) return undefined as T;
 
     const contentType = response.headers.get("content-type") ?? "";
-    return (contentType.includes("application/json") ? JSON.parse(text) : text) as T;
+    return (
+      contentType.includes("application/json") ? JSON.parse(text) : text
+    ) as T;
   }
 
-  private async raw(pathOrUrl: string, options: RequestOptions): Promise<Response> {
+  private async raw(
+    pathOrUrl: string,
+    options: RequestOptions,
+  ): Promise<Response> {
     const method = options.method ?? "GET";
     const url = this.resolveUrl(pathOrUrl, options.query);
     const headers: Record<string, string> = {
@@ -82,7 +97,10 @@ export class JiraHttpClient {
 
     if (options.body !== undefined) {
       headers["Content-Type"] ??= "application/json";
-      init.body = typeof options.body === "string" ? options.body : JSON.stringify(options.body);
+      init.body =
+        typeof options.body === "string"
+          ? options.body
+          : JSON.stringify(options.body);
     }
 
     const response = await this.fetchImpl(url, init);
@@ -101,10 +119,16 @@ export class JiraHttpClient {
     return response;
   }
 
-  private resolveUrl(pathOrUrl: string, query?: Record<string, QueryValue>): string {
+  private resolveUrl(
+    pathOrUrl: string,
+    query?: Record<string, QueryValue>,
+  ): string {
     const url = /^https?:\/\//i.test(pathOrUrl)
       ? new URL(pathOrUrl)
-      : new URL(`${pathOrUrl.startsWith("/") ? "" : "/"}${pathOrUrl}`, this.baseUrl);
+      : new URL(
+          `${pathOrUrl.startsWith("/") ? "" : "/"}${pathOrUrl}`,
+          this.baseUrl,
+        );
 
     for (const [key, value] of Object.entries(query ?? {})) {
       if (value === undefined) continue;
