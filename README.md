@@ -12,15 +12,18 @@ A lightweight, **read-only** Model Context Protocol (MCP) server for Jira Cloud 
 
 Go to https://id.atlassian.com/manage-profile/security/api-tokens and create an API token.
 
-### 2. Install
+### 2. Install & Compile
 
-Requires [Bun](https://bun.sh/). No build step needed.
+Requires [Bun](https://bun.sh/). Compile a standalone native executable with `bun compile`:
 
 ```bash
 git clone <repo-url> jira-mcp
 cd jira-mcp
 bun install
+bun run build
 ```
+
+This outputs the compiled binary to `dist/jira-mcp`.
 
 ### 3. Configure Your MCP Client
 
@@ -30,8 +33,7 @@ Add to your Antigravity, Claude Desktop, Cursor, or other MCP client configurati
 {
   "mcpServers": {
     "jira": {
-      "command": "bun",
-      "args": ["/path/to/jira-mcp/src/index.ts"],
+      "command": "/path/to/jira-mcp/dist/jira-mcp",
       "env": {
         "JIRA_URL": "https://your-company.atlassian.net",
         "JIRA_USERNAME": "your.email@company.com",
@@ -41,6 +43,8 @@ Add to your Antigravity, Claude Desktop, Cursor, or other MCP client configurati
   }
 }
 ```
+
+> To run directly from source during development instead of the compiled binary, set `"command": "bun"` and `"args": ["/path/to/jira-mcp/src/index.ts"]`.
 
 > If `JIRA_URL`, `JIRA_USERNAME`, and `JIRA_API_TOKEN` are already exported in your shell environment and inherited by your MCP client, you can omit the `env` block.
 
@@ -90,6 +94,9 @@ Ask your AI assistant to:
 ```bash
 bun test
 bun run typecheck
+bun run format
+bun run build
+bun run dev
 ```
 
 ## Security

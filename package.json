@@ -8,17 +8,19 @@
     "jira-mcp": "./src/index.ts"
   },
   "scripts": {
-    "start": "bun src/index.ts",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "bun compile --outfile=dist/jira-mcp",
+    "start": "./dist/jira-mcp",
+    "dev": "bun src/index.ts",
+    "typecheck": "bun check",
+    "format": "bun fmt",
     "test": "bun test"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@toon-format/toon": "^4.4.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
-    "typescript": "^7.0.2"
+    "@types/node": "^26.6.12"
   }
 }
